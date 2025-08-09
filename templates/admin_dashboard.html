@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 30px;
+            background-color: #f4faff;
+        }
+        h2 {
+            color: #1cafea;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #1cafea;
+            color: white;
+        }
+        .emoji-rating {
+            font-size: 20px;
+        }
+        .summary {
+            font-size: 18px;
+            color: #333;
+            margin-top: -25px;
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <h2>📋 Registered Users</h2>
+    <table>
+        <tr>
+            <th>Full Name</th>
+            <th>Phone</th>
+            <th>Username</th>
+            <th>Photo</th>
+        </tr>
+        {% for user in users %}
+        <tr>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.phone }}</td>
+            <td>{{ user.username }}</td>
+            <td>
+                {% if user.photo_path %}
+                    <img src="{{ url_for('static', filename='images/' + user.photo_path) }}" width="80">
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h2>🛬 Visitor Logs</h2>
+    <div class="summary">
+        ⭐ Average Rating: 
+        <strong>{{ average_rating|default(2.5)|round(2) }}</strong> / 5
+    </div>
+    <table>
+        <tr>
+            <th>Username</th>
+            <th>Check-In Time</th>
+            <th>Check-Out Time</th>
+            <th>Feedback</th>
+            <th>Rating</th>
+        </tr>
+        {% for log in visitor_logs %}
+        <tr>
+            <td>{{ log.username }}</td>
+            <td>{{ log.checkin_time.strftime('%Y-%m-%d %H:%M:%S') if log.checkin_time else '' }}</td>
+            <td>{{ log.checkout_time.strftime('%Y-%m-%d %H:%M:%S') if log.checkout_time else '' }}</td>
+            <td>{{ log.feedback or 'N/A' }}</td>
+            <td class="emoji-rating">
+                {% if log.rating >= 4.5 %}
+                    😍
+                {% elif log.rating >= 3.5 %}
+                    😊
+                {% elif log.rating >= 2.5 %}
+                    😐
+                {% elif log.rating >= 1.5 %}
+                    🙁
+                {% else %}
+                    😡
+                {% endif %}
+                ({{ log.rating if log.rating is not none else 2.5 }})
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
